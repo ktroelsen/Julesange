@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+/* Semantic colour tokens (as in Jul: warm cream, Christmas red and pine green). Dark mode swaps their
+   values (below), so components only use bg-ink / bg-surface / bg-soft / text-fg / text-muted /
+   border-line / accent / pine / gold / chip-*. Never fixed colours in components. */
+@theme {
+  --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+
+  --color-ink: #fbf7f1;
+  --color-surface: #ffffff;
+  --color-soft: #f5ede2;
+  --color-line: #eadfcf;
+  --color-fg: #2b1d17;
+  --color-muted: #725f53;
+  --color-accent: #b3262d;
+  --color-accent-strong: #8e1c22;
+  --color-on-accent: #ffffff;
+  --color-pine: #1f6640;
+  --color-gold: #c08a1e;
+  --color-flame: #f0a92b;
+  --color-wax: #fffdf8;
+  --color-skin: #f6cdb0;
+  --color-cheek: #e79a83;
+  --color-fur: #8a5a3c;
+  --color-fur-light: #d9b48f;
+  --color-antler: #b98d5f;
+  --color-hero: #15402b;
+  --color-hero-2: #0d2b1c;
+  --color-on-hero: #fdf6e9;
+  --color-hero-muted: #c9dccd;
+  --color-bulb-blue: #3b82c4;
+  --color-pattern: rgb(179 38 45 / 0.07);
+  --color-wax-ink: #b3262d;
+  --color-danger: #b91c1c;
+  --color-chip-red: #fbe3e1;
+  --color-chip-green: #e1efe4;
+  --color-chip-gold: #fbefd2;
+  --color-chip-blue: #dde9f5;
+
+  /* The tree and the song page are night in both themes, so these never change. */
+  --color-fir: #2c7a4d;
+  --color-fir-dark: #1d5a38;
+  --color-bark: #6b4528;
+  --color-candle: #fdf6e9;
+  --color-glow: #ffc24d;
+  --color-berry: #d8434a;
+  --color-night-line: rgb(253 246 233 / 0.16);
+  --color-night-soft: rgb(253 246 233 / 0.1);
+  --color-qr-ink: #15402b;
+  --color-qr-paper: #fffdf8;
+
+  --shadow-card: 0 2px 10px rgb(43 29 23 / 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-ink: #0f1714;
+    --color-surface: #1a2420;
+    --color-soft: #24302b;
+    --color-line: #33413a;
+    --color-fg: #f7eee6;
+    --color-muted: #b9a79b;
+    --color-accent: #f0646a;
+    --color-accent-strong: #f68a8e;
+    --color-on-accent: #2a0b0d;
+    --color-pine: #5fc28a;
+    --color-gold: #e7b552;
+    --color-flame: #ffc24d;
+    --color-wax: #f1e8dc;
+    --color-skin: #e9bf9f;
+    --color-cheek: #d98a73;
+    --color-fur: #9a6645;
+    --color-fur-light: #d2ab84;
+    --color-antler: #c49a6c;
+    --color-hero: #123524;
+    --color-hero-2: #081a11;
+    --color-on-hero: #fdf6e9;
+    --color-hero-muted: #a9c4b1;
+    --color-bulb-blue: #6fb2ee;
+    --color-pattern: rgb(255 255 255 / 0.045);
+    --color-wax-ink: #9e1f26;
+    --color-danger: #f87171;
+    --color-chip-red: #3a181b;
+    --color-chip-green: #1f3a2a;
+    --color-chip-gold: #46381a;
+    --color-chip-blue: #1f3347;
+    --shadow-card: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #0f1714;
+  --color-surface: #1a2420;
+  --color-soft: #24302b;
+  --color-line: #33413a;
+  --color-fg: #f7eee6;
+  --color-muted: #b9a79b;
+  --color-accent: #f0646a;
+  --color-accent-strong: #f68a8e;
+  --color-on-accent: #2a0b0d;
+  --color-pine: #5fc28a;
+  --color-gold: #e7b552;
+  --color-flame: #ffc24d;
+  --color-wax: #f1e8dc;
+  --color-skin: #e9bf9f;
+  --color-cheek: #d98a73;
+  --color-fur: #9a6645;
+  --color-fur-light: #d2ab84;
+  --color-antler: #c49a6c;
+  --color-hero: #123524;
+  --color-hero-2: #081a11;
+  --color-on-hero: #fdf6e9;
+  --color-hero-muted: #a9c4b1;
+  --color-bulb-blue: #6fb2ee;
+  --color-pattern: rgb(255 255 255 / 0.045);
+  --color-wax-ink: #9e1f26;
+  --color-danger: #f87171;
+  --color-chip-red: #3a181b;
+  --color-chip-green: #1f3a2a;
+  --color-chip-gold: #46381a;
+  --color-chip-blue: #1f3347;
+  --shadow-card: none;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink font-sans text-fg antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A faint pattern of snowflakes and stars behind everything. The shapes are a mask, the colour a token. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--color-pattern);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M30 18v24M18 30h24M21.5 21.5l17 17M38.5 21.5l-17 17M30 18l-4 4M30 18l4 4M30 42l-4-4M30 42l4-4'/%3E%3Cpath d='M112 92v20M102 102h20M105 95l14 14M119 95l-14 14'/%3E%3C/g%3E%3Cpath d='M118 30l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z'/%3E%3Ccircle cx='70' cy='70' r='2.5'/%3E%3Ccircle cx='140' cy='140' r='2'/%3E%3Ccircle cx='40' cy='125' r='2'/%3E%3Cpath d='M62 130l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z'/%3E%3C/svg%3E");
+  mask-size: 160px 160px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M30 18v24M18 30h24M21.5 21.5l17 17M38.5 21.5l-17 17M30 18l-4 4M30 18l4 4M30 42l-4-4M30 42l4-4'/%3E%3Cpath d='M112 92v20M102 102h20M105 95l14 14M119 95l-14 14'/%3E%3C/g%3E%3Cpath d='M118 30l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z'/%3E%3Ccircle cx='70' cy='70' r='2.5'/%3E%3Ccircle cx='140' cy='140' r='2'/%3E%3Ccircle cx='40' cy='125' r='2'/%3E%3Cpath d='M62 130l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 160px 160px;
+}
+
+/* Candy-cane stripe (the tab bar's top edge, the meal cards). */
+@utility candy {
+  background-image: repeating-linear-gradient(-45deg, var(--color-accent) 0 8px, var(--color-wax) 8px 16px);
+}
+
+/* The dark green "Christmas card" behind the countdown and the meals. */
+@utility hero {
+  @apply text-on-hero;
+  background: radial-gradient(120% 90% at 20% 0%, var(--color-hero) 0%, var(--color-hero-2) 100%);
+}
+
+@utility field {
+  @apply w-full rounded-2xl border border-line bg-surface px-4 py-3 outline-none focus:border-accent;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 font-semibold transition disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-on-accent hover:bg-accent-strong;
+}
+@utility btn-quiet {
+  @apply btn bg-soft text-fg hover:bg-line;
+}
+@utility card {
+  @apply rounded-2xl bg-surface shadow-card;
+}
+
+/* The string of lights twinkles; snow falls on the front page. */
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes fall {
+  from { transform: translateY(-10px); }
+  to { transform: translateY(320px); }
+}
+/* Santa's sleigh crosses the sky now and then, bobbing a little. */
+@keyframes sleigh {
+  0% { transform: translateX(-60%) translateY(0); }
+  45% { transform: translateX(160%) translateY(-6px); }
+  100% { transform: translateX(160%) translateY(-6px); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-3px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sleigh { animation: sleigh 22s linear infinite; }
+  .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+  .snowflake { animation: fall linear infinite; }
+}
+
+/* The candle's flame flickers a little (not for those who prefer less motion). */
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) rotate(-1deg); }
+  50% { transform: scale(0.94, 1.06) rotate(1.5deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flicker { animation: flicker 1.8s ease-in-out infinite; transform-origin: 50% 90%; }
+}
+
+/* A candle on the tree catches fire when its song has been sung. */
+@keyframes kindle {
+  from { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.35); opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kindle { animation: kindle 0.7s ease-out both; transform-origin: 50% 100%; transform-box: fill-box; }
+}

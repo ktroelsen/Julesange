@@ -1,0 +1,93 @@
+name: Deploy to Simply
+
+on:
+  # Hæng af CI: deploy kører først når CI er grøn på main (ikke parallelt med CI).
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:          # tillader manuel kørsel fra GitHub UI
+
+# Kun én deploy ad gangen, så to samtidige pushes ikke slås om IIS-sitet.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Deploy kun når den udløsende CI-kørsel lykkedes (workflow_dispatch har ingen
+    # workflow_run-kontekst, så den lukkes også igennem).
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: windows-latest
+    environment: Production     # binder til GitHub Environment "Production" (secrets ligger der)
+
+    steps:
+      # Sync sletter alt på målet, der ikke er i build'et, så en forkert secret må aldrig ramme en anden app.
+      - name: Guard deploy target
+        shell: pwsh
+        env:
+          EXPECTED_SITE: julesange.kaspert.dk
+          WEBDEPLOY_SITE: ${{ secrets.SIMPLY_WEBDEPLOY_SITE }}
+        run: |
+          if ($env:WEBDEPLOY_SITE -cne $env:EXPECTED_SITE) {
+            Write-Error "SIMPLY_WEBDEPLOY_SITE must be '$($env:EXPECTED_SITE)'; refusing to overwrite another site."
+            exit 1
+          }
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Deploy præcis den commit CI validerede (ikke bare tip of main).
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build
+        run: |
+          npm ci --prefix web
+          npm run build --prefix web
+
+      # Synkronisér web/dist til sitet via Web Deploy. Appen er kun statiske filer (ingen .NET), så intet
+      # skal stoppes først. .well-known/ er Simplys mappe til SSL-fornyelse og røres aldrig.
+      - name: Deploy to Simply via Web Deploy
+        shell: pwsh
+        env:
+          WEBDEPLOY_URL: ${{ secrets.SIMPLY_WEBDEPLOY_URL }}
+          WEBDEPLOY_SITE: ${{ secrets.SIMPLY_WEBDEPLOY_SITE }}
+          WEBDEPLOY_USERNAME: ${{ secrets.SIMPLY_WEBDEPLOY_USERNAME }}
+          WEBDEPLOY_PASSWORD: ${{ secrets.SIMPLY_WEBDEPLOY_PASSWORD }}
+        run: |
+          $msdeploy = "${env:ProgramFiles}\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          if (-not (Test-Path $msdeploy)) {
+            $msdeploy = "${env:ProgramFiles(x86)}\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          }
+          if (-not (Test-Path $msdeploy)) {
+            Write-Error "msdeploy.exe not found on the runner"
+            exit 1
+          }
+
+          # Byg hvert argument som én samlet streng (PowerShells komma-split
+          # kolliderer ellers med msdeploys komma-separerede provider-settings).
+          $source = "-source:contentPath=$PWD\web\dist"
+          $dest = "-dest:contentPath=$($env:WEBDEPLOY_SITE),computerName=https://$($env:WEBDEPLOY_URL):8172/msdeploy.axd?site=$($env:WEBDEPLOY_SITE),userName=$($env:WEBDEPLOY_USERNAME),password=$($env:WEBDEPLOY_PASSWORD),authType=Basic"
+
+          $skipDir = '-skip:objectName=dirPath,absolutePath=.*(\\logs|\\\.well-known).*'
+          $skipFile = '-skip:objectName=filePath,absolutePath=.*(\\logs\\|\\\.well-known\\).*'
+
+          & $msdeploy `
+            -verb:sync `
+            $source `
+            $dest `
+            -allowUntrusted `
+            $skipDir `
+            $skipFile
+
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "msdeploy failed with exit code $LASTEXITCODE"
+            exit $LASTEXITCODE
+          }
